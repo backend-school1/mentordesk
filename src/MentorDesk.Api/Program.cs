@@ -3,8 +3,10 @@ using MentorDesk.Api.Bot;
 using MentorDesk.Api.Bot.Commands;
 using MentorDesk.Api.Middlewares;
 using MentorDesk.Application;
+using MentorDesk.Application.Abstractions.Repositories;
 using MentorDesk.Infrastructure;
 using MentorDesk.Infrastructure.Persistence;
+using MentorDesk.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Telegram.Bot;
@@ -39,11 +41,13 @@ builder.Services.AddScoped<UpdateHandler>();
 builder.Services.AddScoped<ICallbackQueryHandler, DeckSelectionCallbackHandler>();
 builder.Services.AddScoped<ICallbackQueryHandler, ShowAnswerCallbackHandler>();
 builder.Services.AddScoped<ICallbackQueryHandler, RateCardCallbackHandler>();
+builder.Services.AddScoped<ICardProgressRepository, CardProgressRepository>();
 builder.Services.AddHostedService<BotHostedService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 app.UseRouting();
@@ -76,4 +80,3 @@ namespace MentorDesk.Api
 {
     public partial class Program;
 }
-//создать draft pr
