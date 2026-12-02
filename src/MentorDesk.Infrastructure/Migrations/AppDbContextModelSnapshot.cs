@@ -49,6 +49,40 @@ namespace MentorDesk.Infrastructure.Migrations
                     b.ToTable("Cards");
                 });
 
+            modelBuilder.Entity("MentorDesk.Domain.Entities.CardProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan>("CurrentInterval")
+                        .HasColumnType("interval");
+
+                    b.Property<int>("LastScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("NextReviewAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("StudentId", "CardId")
+                        .IsUnique();
+
+                    b.ToTable("CardProgresses");
+                });
+
             modelBuilder.Entity("MentorDesk.Domain.Entities.Deck", b =>
                 {
                     b.Property<Guid>("Id")
@@ -112,6 +146,25 @@ namespace MentorDesk.Infrastructure.Migrations
                         .HasForeignKey("DeckId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MentorDesk.Domain.Entities.CardProgress", b =>
+                {
+                    b.HasOne("MentorDesk.Domain.Entities.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MentorDesk.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Card");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("MentorDesk.Domain.Entities.Student", b =>
