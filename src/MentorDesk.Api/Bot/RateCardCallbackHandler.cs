@@ -56,7 +56,7 @@ public class RateCardCallbackHandler : ICallbackQueryHandler
         {
             await botClient.SendMessage(
                 chatId: callbackQuery.Message!.Chat.Id,
-                text: "Колода пройдена",
+                text: "Карточка пройдена",
                 cancellationToken: cancellationToken);
             return;
         }

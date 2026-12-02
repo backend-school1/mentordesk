@@ -77,7 +77,8 @@ namespace MentorDesk.Infrastructure.Migrations
 
                     b.HasIndex("CardId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId", "CardId")
+                        .IsUnique();
 
                     b.ToTable("CardProgresses");
                 });

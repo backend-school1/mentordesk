@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MentorDesk.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261130184339_AddCardProgress")]
-    partial class AddCardProgress
+    [Migration("20261202154556_CardProgress")]
+    partial class CardProgress
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -80,7 +80,8 @@ namespace MentorDesk.Infrastructure.Migrations
 
                     b.HasIndex("CardId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId", "CardId")
+                        .IsUnique();
 
                     b.ToTable("CardProgresses");
                 });

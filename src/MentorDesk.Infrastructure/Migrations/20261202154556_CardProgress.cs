@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MentorDesk.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddCardProgress : Migration
+    public partial class CardProgress : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -46,9 +46,10 @@ namespace MentorDesk.Infrastructure.Migrations
                 column: "CardId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_CardProgresses_StudentId",
+                name: "IX_CardProgresses_StudentId_CardId",
                 table: "CardProgresses",
-                column: "StudentId");
+                columns: new[] { "StudentId", "CardId" },
+                unique: true);
         }
 
         /// <inheritdoc />
