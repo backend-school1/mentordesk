@@ -3,6 +3,7 @@ using MentorDesk.Api.Bot;
 using MentorDesk.Api.Bot.Commands;
 using MentorDesk.Api.Middlewares;
 using MentorDesk.Application;
+using MentorDesk.Application.Abstractions.Repositories;
 using MentorDesk.Infrastructure;
 using MentorDesk.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -44,6 +45,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 app.UseRouting();
