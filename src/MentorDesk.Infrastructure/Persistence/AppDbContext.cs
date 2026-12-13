@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Deck> Decks { get; set; }
     public DbSet<Card> Cards { get; set; }
     public DbSet<Student> Students { get; set; }
+    public DbSet<CardProgress> CardProgresses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

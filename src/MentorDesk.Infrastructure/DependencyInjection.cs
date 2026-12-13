@@ -17,6 +17,7 @@ public static class DependencyInjection
 
         services.AddScoped<IDeckRepository, DeckRepository>();
         services.AddScoped<ICardRepository, CardRepository>();
+        services.AddScoped<ICardProgressRepository, CardProgressRepository>();
 
         return services;
     }

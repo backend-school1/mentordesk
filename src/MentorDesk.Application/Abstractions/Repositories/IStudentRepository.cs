@@ -21,5 +21,4 @@ public interface IStudentRepository
 
     Task<Student?> GetByUsernameAsync(string username, CancellationToken ct = default);
 
-
 }
