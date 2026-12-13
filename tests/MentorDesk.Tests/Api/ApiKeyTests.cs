@@ -7,10 +7,10 @@ namespace MentorDesk.Tests.Api;
 public class ApiKeyTests() : IDisposable
 {
     private readonly ApiKeyTestFactory _developmentFactory =
-        new("Development", true);
+        new("Development");
 
     private readonly ApiKeyTestFactory _securedFactory =
-        new("Staging", false);
+        new("Staging");
 
     public void Dispose()
     {
@@ -71,9 +71,24 @@ public class ApiKeyTests() : IDisposable
     }
 
     [Fact]
-    public async Task Development_WithoutApiKey_PassesMiddleware()
+    public async Task Development_WithoutApiKey_ReturnsUnauthorized()
     {
         var client = _developmentFactory.CreateClient();
+
+        var response =
+            await client.GetAsync("/api/nonexistent");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Staging_WithCorrectApiKey_PassesMiddleware()
+    {
+        var client = _securedFactory.CreateClient();
+
+        client.DefaultRequestHeaders.Add(
+            "X-Api-Key",
+            "test-only-api-key");
 
         var response =
             await client.GetAsync("/api/nonexistent");
@@ -82,9 +97,9 @@ public class ApiKeyTests() : IDisposable
     }
 
     [Fact]
-    public async Task Staging_WithCorrectApiKey_PassesMiddleware()
+    public async Task Development_WithCorrectApiKey_PassesMiddleware()
     {
-        var client = _securedFactory.CreateClient();
+        var client = _developmentFactory.CreateClient();
 
         client.DefaultRequestHeaders.Add(
             "X-Api-Key",

@@ -6,13 +6,10 @@ using Microsoft.Extensions.Hosting;
 
 namespace MentorDesk.Tests.Infrastructure;
 
-public sealed class ApiKeyTestFactory(
-    string environment,
-    bool disableKeyValidation)
+public sealed class ApiKeyTestFactory(string environment)
     : WebApplicationFactory<Program>
 {
-    protected override void ConfigureWebHost(
-        IWebHostBuilder builder)
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
         builder.UseEnvironment(environment);
@@ -30,9 +27,7 @@ public sealed class ApiKeyTestFactory(
 
                     ["Database:MigrateOnStartup"] = "false",
                     ["Telegram:BotToken"] = "",
-                    ["Api:Key"] = "test-only-api-key",
-                    ["Api:DisableKeyValidation"] =
-                        disableKeyValidation.ToString()
+                    ["Api:Key"] = "test-only-api-key"
                 });
         });
 

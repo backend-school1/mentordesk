@@ -24,7 +24,7 @@ public class StartCommand : IBotCommand
 
         if (telegramUser == null)
         {
-            await botClient.SendMessage(chatId: message.Chat.Id, text: "Доступа нет, напиши ментору", cancellationToken: cancellationToken);
+            await botClient.SendMessage(chatId: message.Chat.Id, text: BotConstants.AccessDeniedMessage, cancellationToken: cancellationToken);
             return;
         }
 
@@ -35,7 +35,7 @@ public class StartCommand : IBotCommand
 
         if (studentFound == null)
         {
-            await botClient.SendMessage(chatId: message.Chat.Id, text: "Доступа нет, напиши ментору", cancellationToken: cancellationToken);
+            await botClient.SendMessage(chatId: message.Chat.Id, text: BotConstants.AccessDeniedMessage, cancellationToken: cancellationToken);
             return;
         }
 
