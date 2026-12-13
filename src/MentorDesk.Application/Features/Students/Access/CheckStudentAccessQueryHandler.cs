@@ -1,9 +1,7 @@
 using MediatR;
-using MediatR.Pipeline;
-using MentorDesk.Application;
+
 using MentorDesk.Application.Abstractions.Repositories;
-using MentorDesk.Application.Features.Students.Access;
-using MentorDesk.Domain.Entities;
+using MentorDesk.Application.DTOs.Students;
 using MentorDesk.Domain.Enums;
 
 

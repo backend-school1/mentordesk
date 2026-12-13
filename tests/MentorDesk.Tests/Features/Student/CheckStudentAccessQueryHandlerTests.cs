@@ -1,5 +1,6 @@
 
 using MentorDesk.Application.Abstractions.Repositories;
+using MentorDesk.Application.DTOs.Students;
 using MentorDesk.Application.Features.Students.Access;
 using MentorDesk.Domain.Enums;
 using Moq;
@@ -74,8 +75,6 @@ public sealed class CheckStudentAccessQueryHandlerTests
         var handler = new CheckStudentAccessQueryHandler(
             repository.Object);
 
-        // Проверяем исходные данные
-        Assert.Equal(StudentStatus.Archived, student.Status);
 
         // Act
         var result = await handler.Handle(
@@ -152,8 +151,7 @@ public sealed class CheckStudentAccessQueryHandlerTests
         var handler = new CheckStudentAccessQueryHandler(
             repository.Object);
 
-        Assert.Equal(StudentStatus.Active, student.Status);
-        Assert.Null(student.TelegramId);
+
 
         // Act
         var result = await handler.Handle(
@@ -178,13 +176,12 @@ public sealed class CheckStudentAccessQueryHandlerTests
     [Fact]
     public async Task ArchivedStudent_FoundByUsername_ReturnsDenied()
     {
-        const long telegramId = 999;
         // Arrange
         var student = new StudentEntity
         {
-            TelegramId = telegramId,
+            TelegramId = null,
             TelegramUserName = "student1",
-            Status = StudentStatus.Active
+            Status = StudentStatus.Archived
         };
 
         var repository = new Mock<IStudentRepository>();

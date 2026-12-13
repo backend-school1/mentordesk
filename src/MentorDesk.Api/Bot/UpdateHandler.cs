@@ -1,5 +1,6 @@
 using MediatR;
 using MentorDesk.Api.Bot.Commands;
+using MentorDesk.Application.DTOs.Students;
 using MentorDesk.Application.Features.Students.Access;
 using Telegram.Bot;
 using Telegram.Bot.Types;
@@ -12,6 +13,7 @@ namespace MentorDesk.Api.Bot;
 /// </summary>
 public class UpdateHandler(ILogger<UpdateHandler> logger, IEnumerable<IBotCommand> commands, ISender sender)
 {
+    private const string AccessDeniedMessage = "Доступа нет, напиши ментору.";
     public async Task HandleAsync(ITelegramBotClient bot, Update update, CancellationToken ct)
     {
         if (update.Message is not { Text: { } text } message)
@@ -27,7 +29,7 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, IEnumerable<IBotComman
 
         if (telegramUser is null)
         {
-            await bot.SendMessage(message.Chat.Id, "Доступа нет, напиши ментору.", cancellationToken: ct);
+            await bot.SendMessage(message.Chat.Id, AccessDeniedMessage, cancellationToken: ct);
             return;
         }
 
@@ -36,7 +38,7 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, IEnumerable<IBotComman
 
         if (accessResult.Status == StudentAccessStatus.Denied)
         {
-            await bot.SendMessage(message.Chat.Id, "Доступа нет, напиши ментору.", cancellationToken: ct);
+            await bot.SendMessage(message.Chat.Id, AccessDeniedMessage, cancellationToken: ct);
             return;
         }
 

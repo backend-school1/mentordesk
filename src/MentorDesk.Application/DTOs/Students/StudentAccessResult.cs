@@ -1,4 +1,4 @@
-namespace MentorDesk.Application.Features.Students.Access;
+namespace MentorDesk.Application.DTOs.Students;
 
 public enum StudentAccessStatus
 {
