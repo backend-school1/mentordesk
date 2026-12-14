@@ -13,11 +13,11 @@ public sealed class CheckStudentAccessQueryHandler(IStudentRepository repository
     {
         var student = await repository.GetByTelegramIdAsync(request.TelegramId, ct);
 
-        if (student is not null)
+        if (student is { Status: StudentStatus.Active })
         {
-            return student.Status == StudentStatus.Active
-                ? new StudentAccessResult(StudentAccessStatus.Allowed, student.Id)
-                : new StudentAccessResult(StudentAccessStatus.Denied, null);
+            return new StudentAccessResult(
+                StudentAccessStatus.Allowed,
+                student.Id);
         }
 
         if (string.IsNullOrWhiteSpace(request.UserName))

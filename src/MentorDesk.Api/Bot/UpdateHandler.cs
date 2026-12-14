@@ -21,14 +21,40 @@ public class UpdateHandler(
     {
         if (update.CallbackQuery is { } callbackQuery)
         {
-            var callbackHandler = callbackQueryHandlers.FirstOrDefault(h => callbackQuery.Data?.StartsWith(
-                h.CallbackPrefix,
-                StringComparison.Ordinal) == true);
+            var callbackUser = callbackQuery.From;
 
-            if (callbackHandler != null)
+            var callbackAccessResult = await sender.Send(
+                new CheckStudentAccessQuery(
+                    callbackUser.Id,
+                    callbackUser.Username ?? string.Empty),
+                cancellationToken: ct);
+
+            if (callbackAccessResult.Status != StudentAccessStatus.Allowed)
+            {
+                await bot.AnswerCallbackQuery(
+                    callbackQuery.Id,
+                    cancellationToken: ct);
+
+                await bot.SendMessage
+                (
+                    callbackQuery.Message?.Chat.Id ?? callbackUser.Id,
+                    BotConstants.AccessDeniedMessage,
+                    cancellationToken: ct);
+
+                return;
+            }
+
+            var callbackHandler = callbackQueryHandlers.FirstOrDefault(h =>
+                callbackQuery.Data?.StartsWith(
+                    h.CallbackPrefix,
+                    StringComparison.Ordinal) == true);
+
+            if (callbackHandler is not null)
             {
                 await callbackHandler.HandleAsync(bot, callbackQuery, ct);
             }
+
+            return;
         }
 
         if (update.Message is not { Text: { } text } message)
