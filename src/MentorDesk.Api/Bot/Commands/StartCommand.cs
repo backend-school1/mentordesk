@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MentorDesk.Domain.Enums;
-using MentorDesk.Application.Features.Students;
 using MentorDesk.Application.Abstractions.Repositories;
+using MentorDesk.Application.Features.Students;
+using MentorDesk.Domain.Enums;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
@@ -63,7 +63,7 @@ public class StartCommand : IBotCommand
 
             await _studentRepository.SaveChangesAsync(cancellationToken);
         }
-        
+
 
         var displayName = !string.IsNullOrWhiteSpace(student?.TelegramUserName) ? student.TelegramUserName.TrimStart('@') : (telegramUser.Username ?? telegramUser.FirstName);
 

@@ -24,7 +24,7 @@ public class StudentConfiguration : IEntityTypeConfiguration<Student>
 
         builder.Property(s => s.TelegramId)
             .IsRequired(false);
-        
+
         builder.HasIndex(s => s.TelegramId)
             .IsUnique()
             .HasFilter("\"TelegramId\" IS NOT NULL AND \"Status\" = 'Active'");
