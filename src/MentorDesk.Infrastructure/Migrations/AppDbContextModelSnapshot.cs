@@ -133,6 +133,10 @@ namespace MentorDesk.Infrastructure.Migrations
 
                     b.HasIndex("SelectedDeckId");
 
+                    b.HasIndex("TelegramId")
+                        .IsUnique()
+                        .HasFilter("\"TelegramId\" IS NOT NULL AND \"Status\" = 'Active'");
+
                     b.HasIndex("TelegramUserName")
                         .IsUnique();
 
