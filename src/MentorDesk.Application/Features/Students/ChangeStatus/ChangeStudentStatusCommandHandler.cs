@@ -1,7 +1,9 @@
 using MediatR;
 using MentorDesk.Application.Abstractions.Repositories;
 using MentorDesk.Application.Common;
+using MentorDesk.Application.Exceptions;
 using MentorDesk.Domain.Entities;
+using MentorDesk.Domain.Enums;
 
 namespace MentorDesk.Application.Features.Students.ChangeStatus;
 
@@ -24,6 +26,15 @@ public sealed class ChangeStudentStatusCommandHandler(IStudentRepository reposit
 
         if (student.Status != request.Status)
         {
+            // Один Telegram-аккаунт может быть привязан только к одному активному ученику.
+            if (request.Status == StudentStatus.Active
+                && student.TelegramId is { } telegramId
+                && await repository.GetByTelegramIdAsync(telegramId, cancellationToken) is { } activeStudent)
+            {
+                throw new ConflictException(
+                    $"Telegram account is already linked to active student '{activeStudent.TelegramUserName}'");
+            }
+
             student.Status = request.Status;
 
             await repository.SaveChangesAsync(
