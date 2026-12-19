@@ -3,11 +3,11 @@ using MentorDesk.Api.Bot;
 using MentorDesk.Api.Bot.Commands;
 using MentorDesk.Api.Middlewares;
 using MentorDesk.Application;
-using MentorDesk.Application.Abstractions.Repositories;
 using MentorDesk.Infrastructure;
 using MentorDesk.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Telegram.Bot;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,11 +44,28 @@ builder.Services.AddHostedService<BotHostedService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
+    {
+        Name = "X-Api-Key",
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Enter your API key"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("ApiKey", document)] = []
+    });
+});
 
 var app = builder.Build();
 app.UseRouting();
+
+
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
@@ -57,13 +74,15 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await db.Database.MigrateAsync();
 }
 
-app.UseMiddleware<ApiKeyMiddleware>();
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseMiddleware<ApiKeyMiddleware>();
+
+
 
 // /health — процесс жив; /health/ready — ещё и БД доступна.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });

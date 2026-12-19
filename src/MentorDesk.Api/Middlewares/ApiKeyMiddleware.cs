@@ -10,6 +10,7 @@ public class ApiKeyMiddleware
         _next = next;
         _apiKey = configuration["Api:Key"];
     }
+
     public async Task InvokeAsync(HttpContext context)
     {
         if (context.Request.Path == "/health" ||

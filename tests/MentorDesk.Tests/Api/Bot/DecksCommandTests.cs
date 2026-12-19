@@ -202,7 +202,7 @@ public class DecksCommandTests
             CancellationToken.None);
 
         sentRequest.Should().NotBeNull();
-        sentRequest!.Text.Should().Be("Доступа нет, напиши ментору");
+        sentRequest!.Text.Should().Be(BotConstants.AccessDeniedMessage);
 
         _deckRepositoryMock.Verify(
             x => x.GetAllDecksAsync(It.IsAny<CancellationToken>()),

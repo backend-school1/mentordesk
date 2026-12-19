@@ -26,6 +26,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             NotFoundException => HttpStatusCode.NotFound,
             ValidationException => HttpStatusCode.BadRequest,
+            ConflictException => HttpStatusCode.Conflict,
             _ => HttpStatusCode.InternalServerError
         };
 
