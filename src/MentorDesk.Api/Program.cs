@@ -97,3 +97,4 @@ namespace MentorDesk.Api
 {
     public partial class Program;
 }
+//делаем pr
