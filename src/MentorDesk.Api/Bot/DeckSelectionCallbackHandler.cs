@@ -12,10 +12,7 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
     private readonly IDeckRepository _deckRepository;
     private readonly ICardRepository _cardRepository;
 
-    public DeckSelectionCallbackHandler(
-        IStudentRepository studentRepository,
-        IDeckRepository deckRepository,
-        ICardRepository cardRepository)
+    public DeckSelectionCallbackHandler(IStudentRepository studentRepository, IDeckRepository deckRepository, ICardRepository cardRepository)
     {
         _studentRepository = studentRepository;
         _deckRepository = deckRepository;
@@ -31,10 +28,7 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
         if (string.IsNullOrEmpty(callbackData)
             || !callbackData.StartsWith(BotConstants.SelectDeckCallbackPrefix, StringComparison.Ordinal))
         {
-            await botClient.AnswerCallbackQuery(
-                callbackQuery.Id,
-                text: "",
-                cancellationToken: cancellationToken);
+            await botClient.AnswerCallbackQuery(callbackQuery.Id, text: "", cancellationToken: cancellationToken);
             return;
         }
 
@@ -42,20 +36,14 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
 
         if (!Guid.TryParse(deckIdString, out var deckId))
         {
-            await botClient.AnswerCallbackQuery(
-                callbackQuery.Id,
-                text: "",
-                cancellationToken: cancellationToken);
+            await botClient.AnswerCallbackQuery(callbackQuery.Id, text: "", cancellationToken: cancellationToken);
             return;
         }
 
         var deck = await _deckRepository.GetDeckAsync(deckId, cancellationToken);
         if (deck == null)
         {
-            await botClient.AnswerCallbackQuery(
-                callbackQuery.Id,
-                text: "Колода не найдена",
-                cancellationToken: cancellationToken);
+            await botClient.AnswerCallbackQuery(callbackQuery.Id, text: "Колода не найдена", cancellationToken: cancellationToken);
             return;
         }
 
@@ -64,29 +52,25 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
 
         if (student == null)
         {
-            await botClient.AnswerCallbackQuery(
-                callbackQuery.Id,
-                text: "Пользователь не найден",
-                cancellationToken: cancellationToken);
+            await botClient.AnswerCallbackQuery(callbackQuery.Id, text: "Пользователь не найден", cancellationToken: cancellationToken);
             return;
         }
 
         student.SelectedDeckId = deck.Id;
         await _studentRepository.SaveChangesAsync(cancellationToken);
 
-        await botClient.AnswerCallbackQuery(
-            callbackQuery.Id,
-            text: $"Колода выбрана: {deck.Title}",
-            cancellationToken: cancellationToken);
+        await botClient.AnswerCallbackQuery(callbackQuery.Id, text: $"Колода выбрана: {deck.Title}", cancellationToken: cancellationToken);
+
+        if (callbackQuery.Message == null)
+        {
+            return;
+        }
 
         var cards = await _cardRepository.GetCardsByDeckAsync(deck.Id, cancellationToken);
 
         if (cards == null || cards.Count == 0)
         {
-            await botClient.SendMessage(
-                chatId: callbackQuery.Message!.Chat.Id,
-                text: "Колода пройдена",
-                cancellationToken: cancellationToken);
+            await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: "Колода пройдена", cancellationToken: cancellationToken);
             return;
         }
 
@@ -97,13 +81,9 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
         {
             InlineKeyboardButton.WithCallbackData(
                 "Показать ответ",
-                $"{BotConstants.ShowAnswerCallbackPrefix}{firstCard.Id}")
+                $"{BotConstants.ShowAnswerCallbackPrefix}{firstCard.Id:N}")
         });
 
-        await botClient.SendMessage(
-            chatId: callbackQuery.Message!.Chat.Id,
-            text: firstCard.Question,
-            replyMarkup: keyboard,
-            cancellationToken: cancellationToken);
+        await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: firstCard.Question, replyMarkup: keyboard, cancellationToken: cancellationToken);
     }
 }

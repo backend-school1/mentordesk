@@ -54,4 +54,20 @@ public class CardRepository : ICardRepository
 
         return card;
     }
+
+    public async Task<IReadOnlyList<Card>> GetDueCardsByDeckAsync(Guid deckId, Guid studentId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        return await _context.Cards
+            .Where(c => c.DeckId == deckId)
+            .SelectMany(c => _context.CardProgresses
+                .Where(p => p.CardId == c.Id && p.StudentId == studentId)
+                .DefaultIfEmpty(), (c, p) => new { c, p })
+            .Where(x => x.p == null || x.p.NextReviewAt <= now)
+            .OrderBy(x => x.p == null ? 1 : 0)
+            .ThenBy(x => x.p != null ? x.p.NextReviewAt : DateTimeOffset.MaxValue)
+            .ThenBy(x => x.c.CreatedAt)
+            .ThenBy(x => x.c.Id)
+            .Select(x => x.c)
+            .ToListAsync(cancellationToken);
+    }
 }
