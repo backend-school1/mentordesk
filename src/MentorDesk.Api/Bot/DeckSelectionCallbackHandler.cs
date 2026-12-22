@@ -66,16 +66,15 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
             return;
         }
 
-        var cards = await _cardRepository.GetCardsByDeckAsync(deck.Id, cancellationToken);
+        var dueCards = await _cardRepository.GetDueCardsByDeckAsync(deck.Id, student.Id, DateTimeOffset.UtcNow, cancellationToken);
 
-        if (cards == null || cards.Count == 0)
+        if (dueCards == null || dueCards.Count == 0)
         {
-            await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: "Колода пройдена", cancellationToken: cancellationToken);
+            await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: "На сегодня всё, приходи завтра", cancellationToken: cancellationToken);
             return;
         }
 
-        var sortedCards = cards.OrderBy(c => c.CreatedAt).ThenBy(c => c.Id).ToList();
-        var firstCard = sortedCards[0];
+        var firstCard = dueCards[0];
 
         var keyboard = new InlineKeyboardMarkup(new[]
         {
