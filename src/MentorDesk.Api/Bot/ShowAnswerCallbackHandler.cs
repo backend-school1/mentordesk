@@ -32,6 +32,12 @@ public class ShowAnswerCallbackHandler : ICallbackQueryHandler
             return;
         }
 
+        await botClient.EditMessageReplyMarkup(
+            chatId: callbackQuery.Message.Chat.Id,
+            messageId: callbackQuery.Message.MessageId,
+            replyMarkup: null,
+            cancellationToken: cancellationToken);
+
         var cardIdString = callbackQuery.Data[BotConstants.ShowAnswerCallbackPrefix.Length..];
 
         if (!Guid.TryParse(cardIdString, out var cardId))

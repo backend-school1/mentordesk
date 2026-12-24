@@ -11,12 +11,14 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
     private readonly IStudentRepository _studentRepository;
     private readonly IDeckRepository _deckRepository;
     private readonly ICardRepository _cardRepository;
+    private readonly TimeProvider _timeProvider;
 
-    public DeckSelectionCallbackHandler(IStudentRepository studentRepository, IDeckRepository deckRepository, ICardRepository cardRepository)
+    public DeckSelectionCallbackHandler(IStudentRepository studentRepository, IDeckRepository deckRepository, ICardRepository cardRepository, TimeProvider timeProvider)
     {
         _studentRepository = studentRepository;
         _deckRepository = deckRepository;
         _cardRepository = cardRepository;
+        _timeProvider = timeProvider;
     }
 
     public string CallbackPrefix => BotConstants.SelectDeckCallbackPrefix;
@@ -66,7 +68,7 @@ public class DeckSelectionCallbackHandler : ICallbackQueryHandler
             return;
         }
 
-        var dueCards = await _cardRepository.GetDueCardsByDeckAsync(deck.Id, student.Id, DateTimeOffset.UtcNow, cancellationToken);
+        var dueCards = await _cardRepository.GetDueCardsByDeckAsync(deck.Id, student.Id, _timeProvider.GetUtcNow(), cancellationToken);
 
         if (dueCards == null || dueCards.Count == 0)
         {
