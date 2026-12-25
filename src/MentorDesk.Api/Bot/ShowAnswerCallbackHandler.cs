@@ -10,31 +10,33 @@ public class ShowAnswerCallbackHandler : ICallbackQueryHandler
 {
     private readonly ICardRepository _cardRepository;
 
-    public string CallbackPrefix => BotConstants.ShowAnswerCallbackPrefix;
-
     public ShowAnswerCallbackHandler(ICardRepository cardRepository)
     {
         _cardRepository = cardRepository;
     }
 
+    public string CallbackPrefix => BotConstants.ShowAnswerCallbackPrefix;
+
     public async Task HandleAsync(ITelegramBotClient botClient, CallbackQuery callbackQuery, CancellationToken cancellationToken)
     {
         await botClient.AnswerCallbackQuery(callbackQuery.Id, cancellationToken: cancellationToken);
 
-        if (string.IsNullOrEmpty(callbackQuery.Data) ||
-            !callbackQuery.Data.StartsWith(BotConstants.ShowAnswerCallbackPrefix, StringComparison.Ordinal))
+        if (string.IsNullOrEmpty(callbackQuery.Data)
+            || !callbackQuery.Data.StartsWith(BotConstants.ShowAnswerCallbackPrefix, StringComparison.Ordinal))
         {
             return;
         }
 
-        if (callbackQuery.Message != null)
+        if (callbackQuery.Message == null)
         {
-            await botClient.EditMessageReplyMarkup(
-                chatId: callbackQuery.Message.Chat.Id,
-                messageId: callbackQuery.Message.MessageId,
-                replyMarkup: null,
-                cancellationToken: cancellationToken);
+            return;
         }
+
+        await botClient.EditMessageReplyMarkup(
+            chatId: callbackQuery.Message.Chat.Id,
+            messageId: callbackQuery.Message.MessageId,
+            replyMarkup: null,
+            cancellationToken: cancellationToken);
 
         var cardIdString = callbackQuery.Data[BotConstants.ShowAnswerCallbackPrefix.Length..];
 
@@ -47,26 +49,18 @@ public class ShowAnswerCallbackHandler : ICallbackQueryHandler
 
         if (currentCard == null)
         {
-            await botClient.SendMessage(
-                chatId: callbackQuery.Message!.Chat.Id,
-                text: "Карточка пройдена",
-                cancellationToken: cancellationToken);
+            await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: "Карточка не найдена", cancellationToken: cancellationToken);
             return;
         }
 
         var ratingButtons = Enumerable.Range(1, 5).Select(score =>
             InlineKeyboardButton.WithCallbackData(
                 score.ToString(),
-                $"{BotConstants.RateCardCallbackPrefix}{cardId:N}:{score}"
-            )
+                $"{BotConstants.RateCardCallbackPrefix}{cardId:N}:{score}")
         ).ToArray();
 
         var keyboard = new InlineKeyboardMarkup(ratingButtons);
 
-        await botClient.SendMessage(
-            chatId: callbackQuery.Message!.Chat.Id,
-            text: currentCard.Answer,
-            replyMarkup: keyboard,
-            cancellationToken: cancellationToken);
+        await botClient.SendMessage(chatId: callbackQuery.Message.Chat.Id, text: currentCard.Answer, replyMarkup: keyboard, cancellationToken: cancellationToken);
     }
 }

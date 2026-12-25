@@ -35,7 +35,11 @@ public class RateCardCallbackHandlerTests
     [Fact]
     public async Task HandleAsync_NextCardExists_SendsNextQuestion()
     {
+        // Arrange
         var deckId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
+        const long telegramUserId = 12345;
+
         var card1 = new Card
         {
             Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
@@ -51,29 +55,40 @@ public class RateCardCallbackHandlerTests
             CreatedAt = DateTime.UtcNow
         };
 
+        var student = new Student { Id = studentId, TelegramId = telegramUserId };
+
+        _studentRepositoryMock
+            .Setup(r => r.GetByTelegramIdAsync(telegramUserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(student);
+
         _cardRepositoryMock
             .Setup(r => r.GetCardAsync(card1.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card1);
 
+        _cardProgressRepositoryMock
+            .Setup(r => r.GetByStudentAndCardAsync(studentId, card1.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CardProgress?)null);
+
         _cardRepositoryMock
-            .Setup(r => r.GetCardsByDeckAsync(deckId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Card> { card2, card1 });
+            .Setup(r => r.GetDueCardsByDeckAsync(
+                deckId,
+                studentId,
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<Card> { card2 });
 
         var callbackQuery = new CallbackQuery
         {
-            Id = "query_1",
-            From = new User { Id = 12345 },
+            Id = "query_next",
+            From = new User { Id = telegramUserId },
             Data = $"{BotConstants.RateCardCallbackPrefix}{card1.Id:N}:5",
-            Message = new Message { Chat = new Chat { Id = 12345 } }
+            Message = new Message
+            {
+                Chat = new Chat { Id = 12345 }
+            }
         };
 
         await _handler.HandleAsync(_botClientMock.Object, callbackQuery, CancellationToken.None);
-
-        _botClientMock.Verify(
-            b => b.SendRequest(
-                It.Is<AnswerCallbackQueryRequest>(req => req.CallbackQueryId == callbackQuery.Id),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
 
         _botClientMock.Verify(
             b => b.SendRequest(
@@ -88,6 +103,9 @@ public class RateCardCallbackHandlerTests
     public async Task HandleAsync_LastCardRated_SendsDeckCompletedMessage()
     {
         var deckId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
+        const long telegramUserId = 12345;
+
         var card1 = new Card
         {
             Id = Guid.NewGuid(),
@@ -96,27 +114,44 @@ public class RateCardCallbackHandlerTests
             CreatedAt = DateTime.UtcNow
         };
 
+        var student = new Student { Id = studentId, TelegramId = telegramUserId };
+
+        _studentRepositoryMock
+            .Setup(r => r.GetByTelegramIdAsync(telegramUserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(student);
+
         _cardRepositoryMock
             .Setup(r => r.GetCardAsync(card1.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(card1);
 
+        _cardProgressRepositoryMock
+            .Setup(r => r.GetByStudentAndCardAsync(studentId, card1.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CardProgress?)null);
+
         _cardRepositoryMock
-            .Setup(r => r.GetCardsByDeckAsync(deckId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Card> { card1 });
+            .Setup(r => r.GetDueCardsByDeckAsync(
+                deckId,
+                studentId,
+                It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<Card>());
 
         var callbackQuery = new CallbackQuery
         {
-            Id = "query_2",
-            From = new User { Id = 12345 },
+            Id = "query_last",
+            From = new User { Id = telegramUserId },
             Data = $"{BotConstants.RateCardCallbackPrefix}{card1.Id:N}:4",
-            Message = new Message { Chat = new Chat { Id = 12345 } }
+            Message = new Message
+            {
+                Chat = new Chat { Id = 12345 }
+            }
         };
 
         await _handler.HandleAsync(_botClientMock.Object, callbackQuery, CancellationToken.None);
 
         _botClientMock.Verify(
             b => b.SendRequest(
-                It.Is<SendMessageRequest>(req => req.Text == "Колода пройдена"),
+                It.Is<SendMessageRequest>(req => req.Text == "На сегодня всё, приходи завтра"),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }

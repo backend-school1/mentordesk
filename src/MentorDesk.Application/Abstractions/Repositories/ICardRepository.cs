@@ -10,4 +10,5 @@ public interface ICardRepository
     Task<Card?> GetCardAsync(Guid id, CancellationToken cancellationToken);
     void RemoveCard(Card card);
     Task<Card> CreateCardAsync(Guid deckId, string question, string answer, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Card>> GetDueCardsByDeckAsync(Guid deckId, Guid studentId, DateTimeOffset now, CancellationToken cancellationToken);
 }

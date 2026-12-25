@@ -58,7 +58,8 @@ public class DeckSelectionCallbackHandlerTests
         var handler = new DeckSelectionCallbackHandler(
             _studentRepositoryMock.Object,
             _deckRepositoryMock.Object,
-            _cardRepositoryMock.Object);
+            _cardRepositoryMock.Object,
+            TimeProvider.System);
 
         await handler.HandleAsync(
             _telegramBotClientMock.Object,
@@ -92,7 +93,8 @@ public class DeckSelectionCallbackHandlerTests
         var handler = new DeckSelectionCallbackHandler(
             _studentRepositoryMock.Object,
             _deckRepositoryMock.Object,
-            _cardRepositoryMock.Object);
+            _cardRepositoryMock.Object,
+            TimeProvider.System);
 
         await handler.HandleAsync(
             _telegramBotClientMock.Object,
