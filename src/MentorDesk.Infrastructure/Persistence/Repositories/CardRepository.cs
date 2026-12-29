@@ -70,4 +70,11 @@ public class CardRepository : ICardRepository
             .Select(x => x.c)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<int> CountDueCardsAsync(Guid studentId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        return await _context.CardProgresses.CountAsync(
+            p => p.StudentId == studentId && p.NextReviewAt <= now,
+            cancellationToken);
+    }
 }
