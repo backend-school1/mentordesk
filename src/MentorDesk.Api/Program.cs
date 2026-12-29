@@ -45,6 +45,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<ReminderOptions>(builder.Configuration.GetSection("Reminder"));
+builder.Services.AddHostedService<DailyReminderService>();
 
 builder.Services.AddSwaggerGen(options =>
 {

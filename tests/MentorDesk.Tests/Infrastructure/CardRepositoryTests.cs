@@ -133,4 +133,23 @@ public class CardRepositoryTests : IDisposable
         result.Should().HaveCount(3);
         result.Should().NotContain(c => c.Id == futureCard.Id);
     }
+
+    [Fact]
+    public async Task CountDueCardsAsync_CountsOnlyOverdue()
+    {
+        var studentId = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        _context.CardProgresses.AddRange(
+            new CardProgress { Id = Guid.NewGuid(), StudentId = studentId, CardId = Guid.NewGuid(), NextReviewAt = now.AddDays(-1) },
+            new CardProgress { Id = Guid.NewGuid(), StudentId = studentId, CardId = Guid.NewGuid(), NextReviewAt = now },
+            new CardProgress { Id = Guid.NewGuid(), StudentId = studentId, CardId = Guid.NewGuid(), NextReviewAt = now.AddDays(1) },
+            new CardProgress { Id = Guid.NewGuid(), StudentId = Guid.NewGuid(), CardId = Guid.NewGuid(), NextReviewAt = now.AddDays(-1) }
+        );
+        await _context.SaveChangesAsync();
+
+        var count = await _repository.CountDueCardsAsync(studentId, now, CancellationToken.None);
+
+        Assert.Equal(2, count);
+    }
 }
